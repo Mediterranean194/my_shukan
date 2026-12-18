@@ -11,6 +11,8 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from modules.ui_main import MainWindow
+
 class LoginWindow(QMainWindow):
     def __init__(self):
         super().__init__()
@@ -156,7 +158,14 @@ class LoginWindow(QMainWindow):
             QMessageBox.warning(self, "输入错误", "请输入用户名和密码")
             return
 
-        QMessageBox.information(self, "登录成功", f"欢迎回来, {username}! ")
+        # 账号密码非空, 跳转到主窗口
+        self.open_main_window()
+
+    def open_main_window(self):
+        """打开主窗口并关闭登录窗口"""
+        self.main_window = MainWindow()  # 必须挂在 self 上，防止被回收导致闪退
+        self.main_window.show()
+        self.close()
 
     def get_tab_style(self, active: bool) -> str:
         """根据是否选中，返回右上角切换按钮的 QSS 样式"""
