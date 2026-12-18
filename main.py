@@ -115,9 +115,38 @@ class LoginWindow(QMainWindow):
         self.login_btn.clicked.connect(self.handle_login)
         self.pwd_line.returnPressed.connect(self.handle_login)
 
+        # 右上角两个模式切换按钮(父控件是 login_widget)
+        self.acc_login_btn = QPushButton("账号密码登录", self.login_widget)
+        self.acc_login_btn.setGeometry(940, 20, 115, 40)
+        
+        self.face_login_btn = QPushButton("人脸登录", self.login_widget)
+        self.face_login_btn.setGeometry(1065, 20, 115, 40)
+
+        # 人脸摄像头预览占位框(父控件是 login_box，和两个输入框在同一区域)
+        self.camera_label = QLabel("摄像头预览区\n（第 7 阶段接入 OpenCV）", self.login_box)
+        self.camera_label.setGeometry(80, 90, 340, 165)
+        self.camera_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.camera_label.setStyleSheet("""
+            QLabel {
+                background-color: #f0f0f0;
+                border: 3px solid #2ecc71;
+                border-radius: 8px;
+                color: #555;
+                font-size: 15px;
+            }
+        """)
+
+        # 绑定两个切换按钮的点击事件，并设置默认进入“账号登录”模式
+        self.acc_login_btn.clicked.connect(self.switch_to_account_mode)
+        self.face_login_btn.clicked.connect(self.switch_to_face_mode)
+        self.switch_to_account_mode()
 
     def handle_login(self):
         """槽函数: 点击登录按钮后自动执行"""
+        if self.login_mode == "face":
+            QMessageBox.information(self, "人脸登录", "人脸识别将在第七阶段接入摄像头！")
+            return
+
         # 用 .text() 读取输入框里的文字，.strip() 去掉前后空格
         username = self.user_line.text().strip()
         password = self.pwd_line.text().strip()
@@ -128,6 +157,44 @@ class LoginWindow(QMainWindow):
             return
 
         QMessageBox.information(self, "登录成功", f"欢迎回来, {username}! ")
+
+    def get_tab_style(self, active: bool) -> str:
+        """根据是否选中，返回右上角切换按钮的 QSS 样式"""
+        if active:
+            return """
+                QPushButton {
+                    font-size: 14px; font-weight: bold; color: white;
+                    background-color: rgb(85, 170, 127);
+                    border: 2px solid white; border-radius: 15px;
+                }
+            """
+        return """
+            QPushButton {
+                font-size: 14px; color: white;
+                background-color: rgba(0, 130, 95, 200);
+                border: none; border-radius: 15px;
+            }
+        """
+    def switch_to_account_mode(self):
+        """切换到：账号密码登录"""
+        self.login_mode = "account"
+        self.user_line.show()
+        self.pwd_line.show()
+        self.camera_label.hide()
+
+        self.acc_login_btn.setStyleSheet(self.get_tab_style(active=True))
+        self.face_login_btn.setStyleSheet(self.get_tab_style(active=False))
+
+    def switch_to_face_mode(self):
+        """切换到：人脸登录"""
+        self.login_mode = "face"
+        self.user_line.hide()
+        self.pwd_line.hide()
+        self.camera_label.show()
+
+        self.acc_login_btn.setStyleSheet(self.get_tab_style(active=False))
+        self.face_login_btn.setStyleSheet(self.get_tab_style(active=True))
+
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
