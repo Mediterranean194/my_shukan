@@ -1,0 +1,55 @@
+/* 顶部导航栏 */
+#top_widget {
+    background-color: rgb(25, 169, 123);
+}
+
+#top_widget QToolButton {
+    color: white;
+    font-size: 13px;
+    border: none;
+    padding: 6px 14px;
+    border-radius: 6px;
+}
+
+#top_widget QToolButton:hover {
+    background-color: rgba(255, 255, 255, 45);
+}
+
+/* 左侧菜单栏 */
+#left_widget {
+    background-color: #efefef;
+    border-right: 1px solid #ddd;
+}
+
+/* 左侧分组小标题（如：商品管理、订单管理） */
+QLabel#left_subtitle {
+    color: #333;
+    font-size: 13px;
+    font-weight: bold;
+    border-left: 5px solid #19a97b;
+    border-bottom: 1px solid #e0e0e0;
+    padding-left: 10px;
+    min-height: 34px;
+}
+
+/* 左侧具体菜单按钮 */
+QPushButton#left_button {
+    border: none;
+    color: #333;
+    font-size: 13px;
+    text-align: left;
+    padding-left: 22px;
+    min-height: 32px;
+    background: transparent;
+}
+
+QPushButton#left_button:hover {
+    border-left: 4px solid #19a97b;
+    color: #19a97b;
+    font-weight: bold;
+    background-color: #dcdcdc;
+}
+
+QPushButton#left_button:pressed {
+    background-color: #c8c8c8;
+}
