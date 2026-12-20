@@ -11,7 +11,9 @@ from PySide6.QtWidgets import (
     QToolButton,
     QVBoxLayout,
     QHBoxLayout,
+    QStackedWidget,
 )
+from ui.login.reg_dialog import RegDialog
 
 class MainWindow(QMainWindow):
     def __init__(self):
@@ -22,6 +24,7 @@ class MainWindow(QMainWindow):
         self.init_layout()
         self.init_top_menu()
         self.init_left_menu()
+        self.init_right_pages()
         self.load_qss()
 
     def load_qss(self):
@@ -69,20 +72,14 @@ class MainWindow(QMainWindow):
         self.left_layout.setSpacing(0)
 
         # 2.2 右侧主内容区()
-        self.right_widget = QWidget()
-        self.right_widget.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
-        self.right_widget.setStyleSheet("background-color: white;")
+        self.right_stack = QStackedWidget()
+        self.right_stack.setStyleSheet("background-color: white;")
 
-        right_layout = QVBoxLayout(self.right_widget)
-        self.right_label = QLabel("欢迎来到：系统首页")
-        self.right_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.right_label.setStyleSheet("font-size: 22px; color: #333;")
         
         # 5. 把各区域拼装起来
-        right_layout.addWidget(self.right_label)
 
         body_layout.addWidget(self.left_widget)
-        body_layout.addWidget(self.right_widget)
+        body_layout.addWidget(self.right_stack)
 
         main_layout.addWidget(self.top_widget)
         main_layout.addWidget(body_widget)
@@ -98,7 +95,7 @@ class MainWindow(QMainWindow):
         top_buttons = [
             ("fa5s.home", "系统首页", lambda: self.on_menu_clicked("系统首页")),
             ("fa5s.cog", "系统设置", lambda: self.on_menu_clicked("系统设置")),
-            ("fa5s.user-cog", "帐号设置", lambda: self.on_menu_clicked("帐号设置（下步做弹窗）")),
+            ("fa5s.user-cog", "帐号设置", self.open_reg_dialog),
             ("fa5s.sign-out-alt", "退出登录", self.close),
         ]
 
@@ -159,9 +156,56 @@ class MainWindow(QMainWindow):
 
         self.left_layout.addStretch()  # 底部弹簧，把所有菜单顶在上面
 
+    def create_placeholder_page(self, title: str) -> QWidget:
+        """临时占位页：后面逐个替换成真正的业务页面"""
+        page = QWidget()
+        layout = QVBoxLayout(page)
+        label = QLabel(title)
+        label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        label.setStyleSheet("font-size: 24px; color: #19a97b; font-weight: bold;")
+        layout.addWidget(label)
+        return page
+
+    def init_right_pages(self):
+        """按顺序往 QStackedWidget 里塞入 5 张页面卡片（编号 0~4）"""
+        self.page_home = self.create_placeholder_page("【0】系统首页")
+        self.page_list = self.create_placeholder_page("【1】商品列表")
+        self.page_manage = self.create_placeholder_page("【2】商品发布")
+        self.page_charts = self.create_placeholder_page("【3】销售统计")
+        self.page_system = self.create_placeholder_page("【4】系统设置")
+
+        for page in [
+            self.page_home,
+            self.page_list,
+            self.page_manage,
+            self.page_charts,
+            self.page_system,
+        ]:
+            self.right_stack.addWidget(page)
+
+        # 菜单名 -> 页面编号 的映射表
+        self.page_map = {
+            "系统首页": 0,
+            "商品列表": 1,
+            "商品发布": 2,
+            "销售统计": 3,
+            "系统设置": 4,
+        }
+        self.right_stack.setCurrentIndex(0)  # 默认显示首页
+
     def on_menu_clicked(self, name: str):
-        """暂时把右侧文字改成当前点击的菜单名，测试点击是否生效"""
-        self.right_label.setText(f"当前页面：{name}")
+        """点击菜单时切换对应页面"""
+        if name in self.page_map:
+            self.right_stack.setCurrentIndex(self.page_map[name])
+        else:
+            # QMainWindow 自带底部状态栏，显示 2 秒（2000毫秒）轻提示
+            self.statusBar().showMessage(f"「{name}」页面原项目未实现，暂未开放", 2000)
+
+    def open_reg_dialog(self):
+        """打开帐号设置弹窗"""
+        dialog = RegDialog(self)
+        dialog.exec()
+
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
