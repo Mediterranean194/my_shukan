@@ -14,6 +14,7 @@ from PySide6.QtWidgets import (
     QStackedWidget,
 )
 from ui.login.reg_dialog import RegDialog
+from ui.page.product_list import ProductListPage
 
 class MainWindow(QMainWindow):
     def __init__(self):
@@ -169,7 +170,7 @@ class MainWindow(QMainWindow):
     def init_right_pages(self):
         """按顺序往 QStackedWidget 里塞入 5 张页面卡片（编号 0~4）"""
         self.page_home = self.create_placeholder_page("【0】系统首页")
-        self.page_list = self.create_placeholder_page("【1】商品列表")
+        self.page_list = ProductListPage()
         self.page_manage = self.create_placeholder_page("【2】商品发布")
         self.page_charts = self.create_placeholder_page("【3】销售统计")
         self.page_system = self.create_placeholder_page("【4】系统设置")
